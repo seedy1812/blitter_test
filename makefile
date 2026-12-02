@@ -45,7 +45,7 @@ runme.nex:  $(ALL_OBJS) $(ALL_DEPS) $(XPEDS)
 	$(CC) $(CBASE_FLAGS) -m  -startup=1 $(ALL_OBJS)  -o $@ -create-app -subtype=nex
 
 
-$(OBJ_DIR)/HoH_Incbin.o: HoH_Incbin.s $(DEP_DIR)/HoH_Incbin.dep $(XPEDS)
+$(OBJ_DIR)/HoH_Incbin.o: HoH_Incbin.asm $(DEP_DIR)/HoH_Incbin.dep $(XPEDS)
 #$(OBJ_DIR)/Alien8_Incbin.o: Alien8_Incbin.s $(DEP_DIR)/Alien8_Incbin.dep $(XPEDS)
 	@echo assembling $<
 	$(CC) $(CFLAGS_CODE) --codesegINCBIN_SEG --constsegINCBIN_SEG -datasegINCBIN_SEG -Ca-DNEXT_PAGE=30
