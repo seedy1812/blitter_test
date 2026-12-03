@@ -118,16 +118,25 @@ int  main(void)
         ZXN_BlitSprite(30, 69, 1, -8, 192-16);
         ZXN_BlitSprite(30, 69, 0, 256-8, 192-16);
 #else
+
+
         ZXN_BlitSprite(30, 69, 1, -8, 60);
+        ZXN_BlitSprite(30, 69, 0, 256-8, 60);
 
         ZXN_BlitSprite(30, 69, 1, 128, 60);
 
-        ZXN_BlitSprite(30, 69, 1, 256-8, 60);
-        ZXN_BlitSprite(30, 69, 0, 256-8, 120);
 
         ZXN_BlitSprite(30, 69, 0, 128, 120);
 
+        ZXN_BlitSprite(30, 69, 1, 256-8, 120);
         ZXN_BlitSprite(30, 69, 0, -8, 120);
+
+
+        ZXN_BlitSprite(30, 22, 1, -12, -12);
+        ZXN_BlitSprite(30, 22, 1, -12, 192-12);
+
+        ZXN_BlitSprite(30, 22, 0, 256-12, -12);
+        ZXN_BlitSprite(30, 22, 0, 256-12, 192-12);
 
 #endif
 
