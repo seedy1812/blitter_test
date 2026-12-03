@@ -5,11 +5,24 @@
     PUBLIC  _ReadNextReg
     PUBLIC  _DMACls
 
-    PUBLIC _DrawSprite
-    PUBLIC _DrawSpriteFlipped
     PUBLIC _ZXN_Break
     PUBLIC convert_page_to_physical
     PUBLIC convert_bank_to_physical
+
+
+    PUBLIC _COPYDMA_INC_DEC
+    PUBLIC _COPYDMA_TRANSPARENT_COLOUR
+    PUBLIC _COPYDMA_ADDR_A15_0
+    PUBLIC _COPYDMA_ADDR_A23_16
+    PUBLIC _COPYDMA_ROW_LENGTH
+    PUBLIC _COPYDMA_A_STRIDE
+    PUBLIC _COPYDMA_NUM_ROWS
+    PUBLIC _COPYDMA_WindowX
+    PUBLIC _COPYDMA_WindowY
+
+    PUBLIC  _ZXN_DmaBlitSprite
+    PUBLIC  _ZXN_Make_Physical
+
 
     EXTERN _Sprites
 
@@ -176,95 +189,22 @@ ReadNextReg:
     pop     bc
     ret
 
-
-
-_DrawSprite:
-    pop     hl          ; get return address
-    pop     bc          ; get sprite index
-    pop     de          ; get X
-
-    ld      (COPYDMA_WindowX),de
-    pop     de          ; get Y
-    ld      a,e
-    ld      (COPYDMA_WindowY),a
-
-    push    hl          ; push return address back
-
-    push de
-
-    ld a, MMU_0
-    call ReadNextReg
-    push af
-
-    ld a, MMU_1
-    call ReadNextReg
-    push af
-
-    NextReg MMU_0,INCBIN_PAGE
-    NextReg MMU_1,INCBIN_PAGE+1
-
-    ld hl,_Sprites
-
-    ld d,c
-    ld e,4
-    mul d,e
-    add hl,de
-
-    ; get the address of the sprite innfo
-    ld e,(hl)
-    inc hl
-    ld d,(hl)
-    inc hl
-
-    ; save offset 64k
-    push de
-
-    ; get width
-    ld d,0
-    ld e,(hl)
-    inc hl
-
-    ld (COPYDMA_ROW_LENGTH),de
-    ld (COPYDMA_A_STRIDE),de
-
-    ; height
-    ld e,(hl)
-    inc hl
-    ld (COPYDMA_NUM_ROWS),de
-
-    pop hl
-
-    pop af
-    NextReg MMU_1,a
-
-    pop af
-    NextReg MMU_0,a
-
-    ; if 16 k pag ethen all is fine ?
-
-    ld a, INCBIN_PAGE
-	call convert_page_to_physical
-	ld (COPYDMA_ADDR_A23_16),a
-	ld (COPYDMA_ADDR_A15_0),hl
-
-    pop de
-quick_exit:
-    ld a, _DMA_WR1_INC_MEMORY
-    ld (COPYDMA_INC_DEC),a
-
-DoDrawSprite:
+_ZXN_DmaBlitSprite:
+	ld a,(_COPYDMA_ADDR_A23_16)
+	ld hl,(_COPYDMA_ADDR_A15_0)
+ 	call convert_page_to_physical
+	ld (_COPYDMA_ADDR_A23_16),a
+	ld (_COPYDMA_ADDR_A15_0),hl
     ld  hl,DMASprite                  
     ld  bc,+(DMASpriteEnd-DMASprite)*256 + Z80DMAPORT 
     otir
-
-
     ret
 
 DMASprite:
 
     db $83,$C3               ; stop, reset
 
-COPYDMA_INC_DEC:
+_COPYDMA_INC_DEC:
     db $54                  ; WR1: memory, increment  $04 for decrement
     db $50                  ; WR2: memory, increment
 
@@ -272,33 +212,33 @@ COPYDMA_INC_DEC:
     db $82                  ; WR5: stop at the end
 
     db $F3
-COPYDMA_TRANSPARENT_COLOUR:
+_COPYDMA_TRANSPARENT_COLOUR:
     db $1                  ; transparent byte
 
     db $1D                  ; WR0: A to B, port A address, no length
-COPYDMA_ADDR_A15_0:
+_COPYDMA_ADDR_A15_0:
     dw $c002                ;   bits 15:0 of $090000
 
     db $D7
-COPYDMA_ADDR_A23_16:
+_COPYDMA_ADDR_A23_16:
     db $07                  ; port address A bits 23:16: $0B8000 + ...
 
     db $e3
-COPYDMA_ROW_LENGTH:
+_COPYDMA_ROW_LENGTH:
     dw 16                   ; row length: how wide to draw
 
     db $EB
-COPYDMA_A_STRIDE:  
+_COPYDMA_A_STRIDE:  
     dw 16                  ; port A stride: how wide is the image
 
     db $e7
-COPYDMA_NUM_ROWS:
+_COPYDMA_NUM_ROWS:
     dw 32                   ; number of rows to copy
 
     db $DF  ,_DMA_PHYSICAL|_DMA_TWO_D|_DMA_TRANSPARENT|_DMA_XY |_DMA_HIDDEN                   ; mode flags, then X and Y
-COPYDMA_WindowX:
+_COPYDMA_WindowX:
     dw 64
-COPYDMA_WindowY:
+_COPYDMA_WindowY:
     db 32
     
 	db $cf             ; R6 - Load
@@ -322,6 +262,24 @@ DMASpriteEnd:
 
 ;   - 16K bank n is at physical address $40000 + n * $4000, and 8K page n at
 ;     $40000 + n * $2000.
+
+
+_ZXN_Make_Physical:
+    push ix    
+    ld ixl,c
+    ld ixh,b
+
+    ld l,(ix+0)
+    ld h,(ix+1)
+    ld a,(ix+2)
+
+    call convert_page_to_physical:
+
+    ld (ix+0),l
+    ld (ix+1),h
+    ld (ix+2),a
+    pop ix
+    ret
 
 ; a is page
 ; hl is offset from page
@@ -356,90 +314,6 @@ convert_bank_to_physical:
 
 	ld h,e
 	ret
-
-_DrawSpriteFlipped:
-    pop     hl          ; get return address
-    pop     bc          ; get sprite index
-    ld a,c
-    ld (temp_index),a
-    pop     bc          ; get X
-    pop     de          ; get Y
-    ld      a,e
-    ld      (COPYDMA_WindowY),a
-
-    push    hl          ; push return address back
-
-    push de
-
-    ld a, MMU_0
-    call ReadNextReg
-    push af
-
-    ld a, MMU_1
-    call ReadNextReg
-    push af
-
-    NextReg MMU_0,INCBIN_PAGE
-    NextReg MMU_1,INCBIN_PAGE+1
-
-    ld a,(temp_index)
-    ld hl,_Sprites
-temp_index: equ $+1
-    ld d,0
-    ld e,4
-    mul d,e
-    add hl,de
-
-    ; get the address of the sprite info
-    ld e,(hl)
-    inc hl
-    ld d,(hl)
-    inc hl
-
-    push de
-
-    ; get width
-    ld d,0
-    ld e,(hl)
-    inc hl
-
-    ld a,e
-    add bc,a
-    ld (COPYDMA_WindowX),bc
-
-    ld (COPYDMA_ROW_LENGTH),de
-    ld (COPYDMA_A_STRIDE),de
-
-    ; point to last pixel on the line
-    ld a,e
-    dec a
-
-    ; height
-    ld e,(hl)
-    inc hl
-    ld (COPYDMA_NUM_ROWS),de
-
-    pop hl
-    add hl,a
-
-    pop af
-    NextReg MMU_1,a
-    pop af
-    NextReg MMU_0,a
-
-
-    ld a, INCBIN_PAGE
-	call convert_page_to_physical
-	ld (COPYDMA_ADDR_A23_16),a
-	ld (COPYDMA_ADDR_A15_0),hl
-
-    pop de
-flip_quick_exit:
-
-    ld a, _DMA_WR1_DEC_MEMORY              ;WR0 :decrement , memory
-    ld (COPYDMA_INC_DEC),a
-
-    jp DoDrawSprite
 
 
 _EndKernel:

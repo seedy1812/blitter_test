@@ -1,119 +1,119 @@
-;					SECTION PAGE_02_KERNEL_CODE
 
 					SECTION INCBIN_SEG
 					PUBLIC _Sprites
 					PUBLIC _SPR_Data
-
 					EXTERN NEXT_PAGE
 
-Sprite_Entry macro label ,width , height
+Sprite_Entry macro label ,width , height , hotspot_x ,hotspot_y
 	dw label
 	db width , height
-;	db NEXT_PAGE
-
-;	db 0;hotspot_x
-;	db 0;hotspot_y
-;	db 0; padding
+	db NEXT_PAGE
+	db hotspot_x
+	db hotspot_y
+	db 0 ;padding
 endm	
 
 _Sprites:
-	Sprite_Entry	heels0,24,24		;0
-	Sprite_Entry	heels1,24,24		;1
-	Sprite_Entry	heels2,24,24		;2
-	Sprite_Entry	heels3,24,24		;3
-	Sprite_Entry	heels4,24,24		;4
-	Sprite_Entry	heels5,24,24		;5
-	Sprite_Entry	d1,24,56			;6
-	Sprite_Entry	d2,24,56			;7
-	Sprite_Entry	ba10,24,24		;8
-	Sprite_Entry	ba20,24,24		;9
-	Sprite_Entry	ba30,24,24		;10
-	Sprite_Entry	ba40,24,24        ;11
-	Sprite_Entry	ba41,24,24        ;12
-	Sprite_Entry	ba50,24,32        ;13
-	Sprite_Entry	ba51,24,32        ;14
-	Sprite_Entry	ba60,24,24        ;15
-	Sprite_Entry	ba61,24,24        ;16
-	Sprite_Entry	ba70,24,24        ;17
-	Sprite_Entry	ba71,24,24        ;18
-	Sprite_Entry	ba80,24,24        ;19
-	Sprite_Entry	ba81,24,24		  ;20
-	Sprite_Entry	ba90,24,24        ;21
-	Sprite_Entry	ba91,24,24        ;22
-	Sprite_Entry	baa0,24,24        ;23
-	Sprite_Entry	baa1,24,24        ;24
-	Sprite_Entry	bab0,24,24        ;25
-	Sprite_Entry	co1,24,24         ;26
-	Sprite_Entry	co2,24,24         ;27
-	Sprite_Entry	co3,24,24         ;28
-	Sprite_Entry	co4,24,24         ;29
-	Sprite_Entry	co5,24,24		  ;30
-	Sprite_Entry	co6,24,24         ;31
-	Sprite_Entry	co7,24,24         ;32
-	Sprite_Entry	f1,32,16          ;33
-	Sprite_Entry	f2,32,16          ;34
-	Sprite_Entry	f3,32,16          ;35
-	Sprite_Entry	f4,32,16          ;36
-	Sprite_Entry	f5,32,16          ;37
-	Sprite_Entry	f6,32,16          ;38
-	Sprite_Entry	f7,32,16          ;39
-	Sprite_Entry	ha1,32,28		  ;40
-	Sprite_Entry	ha2,32,28         ;41
-	Sprite_Entry	ha3,32,28         ;42
-	Sprite_Entry	ha4,24,24         ;43
-	Sprite_Entry	head0,24,24       ;44
-	Sprite_Entry	head1,24,24       ;45
-	Sprite_Entry	head2,24,24       ;46
-	Sprite_Entry	head3,24,24       ;47
-	Sprite_Entry	head4,24,24       ;48
-	Sprite_Entry	head5,24,24       ;49
-	Sprite_Entry	head6,24,24		  ;50
-	Sprite_Entry	head7,24,24       ;51
-	Sprite_Entry	head8,24,24       ;52
-	Sprite_Entry	mo1,32,28         ;53
-	Sprite_Entry	mo2,32,28         ;54
-	Sprite_Entry	mo3,32,28         ;55
-	Sprite_Entry	mo4,32,28         ;56
-	Sprite_Entry	mo5,24,24         ;57
-	Sprite_Entry	mo6,24,24         ;58
-	Sprite_Entry	mo7,24,24         ;59
-	Sprite_Entry	mo8,24,24		  ;60
-	Sprite_Entry	mo9,24,24         ;61
-	Sprite_Entry	un1,32,28         ;62
-	Sprite_Entry	un2,32,28         ;63
-	Sprite_Entry	un20,24,24        ;64
-	Sprite_Entry	un21,24,24        ;65
-	Sprite_Entry	un22,24,24        ;66
-	Sprite_Entry	un23,24,24        ;67
-	Sprite_Entry	un3,32,29         ;68
-	Sprite_Entry	un4,32,28         ;69
-	Sprite_Entry	un5,24,24		  ;70
-	Sprite_Entry	un6,24,24         ;71
-	Sprite_Entry	un7,24,24         ;72
-	Sprite_Entry	un8,24,24         ;73
-	Sprite_Entry	un9,24,24         ;74
-	Sprite_Entry	w11,16,56         ;75
-	Sprite_Entry	w12,16,56         ;76
-	Sprite_Entry	w13,16,56         ;77
-	Sprite_Entry	w14,16,56         ;78
-	Sprite_Entry	w21,16,56         ;79
-	Sprite_Entry	w22,16,56		  ;80
-	Sprite_Entry	w23,16,56         ;81
-	Sprite_Entry	w24,16,56         ;82
-	Sprite_Entry	w31,16,56         ;83
-	Sprite_Entry	w32,16,56         ;84
-	Sprite_Entry	w41,16,56         ;85
-	Sprite_Entry	w42,16,56         ;86
-	Sprite_Entry	w43,16,56         ;87
-	Sprite_Entry	w51,16,56         ;88
-	Sprite_Entry	w52,16,56         ;89
-	Sprite_Entry	w53,16,56		  ;90
-	Sprite_Entry	w54,16,56         ;91
-	Sprite_Entry	w61,16,56         ;92
-	Sprite_Entry	w62,16,56         ;93
-;	Sprite_Entry	w71,16,56
-;	Sprite_Entry	w72,16,56
-	
+	Sprite_Entry	heels0,24,24,0,0		;0
+	Sprite_Entry	heels1,24,24,0,0		;1
+	Sprite_Entry	heels2,24,24,0,0		;2
+	Sprite_Entry	heels3,24,24,0,0		;3
+	Sprite_Entry	heels4,24,24,0,0		;4
+	Sprite_Entry	heels5,24,24,0,0		;5
+	Sprite_Entry	d1,24,56,0,0			;6
+	Sprite_Entry	d2,24,56,0,0			;7
+	Sprite_Entry	ba10,24,24,0,0		;8
+	Sprite_Entry	ba20,24,24,0,0		;9
+	Sprite_Entry	ba30,24,24,0,0		;10
+	Sprite_Entry	ba40,24,24,0,0        ;11
+	Sprite_Entry	ba41,24,24,0,0        ;12
+	Sprite_Entry	ba50,24,32,0,0        ;13
+	Sprite_Entry	ba51,24,32,0,0        ;14
+	Sprite_Entry	ba60,24,24,0,0        ;15
+	Sprite_Entry	ba61,24,24,0,0        ;16
+	Sprite_Entry	ba70,24,24,0,0        ;17
+	Sprite_Entry	ba71,24,24,0,0        ;18
+	Sprite_Entry	ba80,24,24,0,0        ;19
+	Sprite_Entry	ba81,24,24,0,0		  ;20
+	Sprite_Entry	ba90,24,24,0,0        ;21
+	Sprite_Entry	ba91,24,24,0,0        ;22
+	Sprite_Entry	baa0,24,24,0,0        ;23
+	Sprite_Entry	baa1,24,24,0,0        ;24
+	Sprite_Entry	bab0,24,24,0,0        ;25
+	Sprite_Entry	co1,24,24,0,0         ;26
+	Sprite_Entry	co2,24,24,0,0         ;27
+	Sprite_Entry	co3,24,24,0,0         ;28
+	Sprite_Entry	co4,24,24,0,0         ;29
+	Sprite_Entry	co5,24,24,0,0		  ;30
+	Sprite_Entry	co6,24,24,0,0         ;31
+	Sprite_Entry	co7,24,24,0,0         ;32
+	Sprite_Entry	f1,32,16,0,0          ;33
+	Sprite_Entry	f2,32,16,0,0          ;34
+	Sprite_Entry	f3,32,16,0,0          ;35
+	Sprite_Entry	f4,32,16,0,0          ;36
+	Sprite_Entry	f5,32,16,0,0          ;37
+	Sprite_Entry	f6,32,16,0,0          ;38
+	Sprite_Entry	f7,32,16,0,0          ;39
+	Sprite_Entry	ha1,32,28,0,0		  ;40
+	Sprite_Entry	ha2,32,28,0,0         ;41
+	Sprite_Entry	ha3,32,28,0,0         ;42
+	Sprite_Entry	ha4,24,24,0,0         ;43
+	Sprite_Entry	head0,24,24,0,0       ;44
+	Sprite_Entry	head1,24,24,0,0       ;45
+	Sprite_Entry	head2,24,24,0,0       ;46
+	Sprite_Entry	head3,24,24,0,0       ;47
+	Sprite_Entry	head4,24,24,0,0       ;48
+	Sprite_Entry	head5,24,24,0,0       ;49
+	Sprite_Entry	head6,24,24,0,0		  ;50
+	Sprite_Entry	head7,24,24,0,0       ;51
+	Sprite_Entry	head8,24,24,0,0       ;52
+	Sprite_Entry	mo1,32,28,0,0         ;53
+	Sprite_Entry	mo2,32,28,0,0         ;54
+	Sprite_Entry	mo3,32,28,0,0         ;55
+	Sprite_Entry	mo4,32,28,0,0         ;56
+	Sprite_Entry	mo5,24,24,0,0         ;57
+	Sprite_Entry	mo6,24,24,0,0         ;58
+	Sprite_Entry	mo7,24,24,0,0         ;59
+	Sprite_Entry	mo8,24,24,0,0		  ;60
+	Sprite_Entry	mo9,24,24,0,0         ;61
+	Sprite_Entry	un1,32,28,0,0         ;62
+	Sprite_Entry	un2,32,28,0,0         ;63
+	Sprite_Entry	un20,24,24,0,0        ;64
+	Sprite_Entry	un21,24,24,0,0        ;65
+	Sprite_Entry	un22,24,24,0,0        ;66
+	Sprite_Entry	un23,24,24,0,0        ;67
+	Sprite_Entry	un3,32,29,0,0         ;68
+	Sprite_Entry	un4,32,28,0,0         ;69
+	Sprite_Entry	un5,24,24,0,0		  ;70
+	Sprite_Entry	un6,24,24,0,0         ;71
+	Sprite_Entry	un7,24,24,0,0         ;72
+	Sprite_Entry	un8,24,24,0,0         ;73
+	Sprite_Entry	un9,24,24,0,0         ;74
+	Sprite_Entry	w11,16,56,0,0         ;75
+	Sprite_Entry	w12,16,56,0,0         ;76
+	Sprite_Entry	w13,16,56,0,0         ;77
+	Sprite_Entry	w14,16,56,0,0         ;78
+	Sprite_Entry	w21,16,56,0,0         ;79
+	Sprite_Entry	w22,16,56,0,0		  ;80
+	Sprite_Entry	w23,16,56,0,0         ;81
+	Sprite_Entry	w24,16,56,0,0         ;82
+	Sprite_Entry	w31,16,56,0,0         ;83
+	Sprite_Entry	w32,16,56,0,0         ;84
+	Sprite_Entry	w41,16,56,0,0         ;85
+	Sprite_Entry	w42,16,56,0,0         ;86
+	Sprite_Entry	w43,16,56,0,0         ;87
+	Sprite_Entry	w51,16,56,0,0         ;88
+	Sprite_Entry	w52,16,56,0,0         ;89
+	Sprite_Entry	w53,16,56,0,0		  ;90
+	Sprite_Entry	w54,16,56,0,0         ;91
+	Sprite_Entry	w61,16,56,0,0         ;92
+	Sprite_Entry	w62,16,56,0,0         ;93
+;	Sprite_Entry	w71,16,56,0,0
+;	Sprite_Entry	w72,16,56,0,0
+
+
+
+
 _SPR_Data:
 
 un1:	incbin "gfx\hoh_graphics\un1.nxi"

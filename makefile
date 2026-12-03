@@ -48,7 +48,7 @@ runme.nex:  $(ALL_OBJS) $(ALL_DEPS) $(XPEDS)
 $(OBJ_DIR)/HoH_Incbin.o: HoH_Incbin.asm $(DEP_DIR)/HoH_Incbin.dep $(XPEDS)
 #$(OBJ_DIR)/Alien8_Incbin.o: Alien8_Incbin.s $(DEP_DIR)/Alien8_Incbin.dep $(XPEDS)
 	@echo assembling $<
-	$(CC) $(CFLAGS_CODE) --codesegINCBIN_SEG --constsegINCBIN_SEG -datasegINCBIN_SEG -Ca-DNEXT_PAGE=30
+	$(CC) $(CFLAGS_CODE)  -datasegINCBIN_SEG -Ca-DNEXT_PAGE=30
 
 # Kernel section
 $(OBJ_DIR)/Kernel.o: Kernel.asm $(DEP_DIR)/Kernel.dep $(XPEDS)
