@@ -7,9 +7,12 @@
 #include "FrameWork.h"
 
 #include "video.h"
+#include "ddma_sprite.h"
 
 void video_setup(void)
 {
+    NextReg(0x69,0x80);       // Layer 2 on
+
     NextReg(0x15,0b00000011);
     NextReg(0x1c,0b00000100);
     NextReg(0x0a,0);
@@ -21,12 +24,6 @@ void video_setup(void)
 }
 
 uint16_t clearCol = 1;
-
-
-void ZXN_BlitSprite(uint8_t PageMMU, uint16_t index, uint8_t flipped,  int16_t x, int16_t y) ;
-
-
-
 
 #define TILE_WIDTH 32
 #define TILE_HEIGHT 16
@@ -70,7 +67,6 @@ int  main(void)
   
     NextReg(0x57,2);          // page in kernel
 
-    InitKernel();
     InitScreens();
 
     video_setup();
@@ -86,13 +82,16 @@ int  main(void)
     SPR_Y = 60;
     SPRDraw2x2();
 
+    ZXN_Dma_UseBackBuffer();
+
     while(1)
     {
         clearCol = 0;
         
         z80_outp(254,(++clearCol & 7));
 
-        DMACls( clearCol);
+        DMAClsProg_FillColor = clearCol;
+        DMACls();
 //        clearCol =(clearCol+1)&7;
 
         if(++delay == 4)
@@ -121,22 +120,22 @@ int  main(void)
 
 
         ZXN_BlitSprite(30, 69, 1, -8, 60);
-        ZXN_BlitSprite(30, 69, 0, 256-8, 60);
+        ZXN_BlitSprite(30, 69, 0, 256-24, 60);
 
         ZXN_BlitSprite(30, 69, 1, 128, 60);
 
 
         ZXN_BlitSprite(30, 69, 0, 128, 120);
 
-        ZXN_BlitSprite(30, 69, 1, 256-8, 120);
+        ZXN_BlitSprite(30, 69, 1, 256-24, 120);
         ZXN_BlitSprite(30, 69, 0, -8, 120);
 
 
-        ZXN_BlitSprite(30, 22, 1, -12, -12);
-        ZXN_BlitSprite(30, 22, 1, -12, 192-12);
+        ZXN_BlitSprite(30, 22, 1, -4, -4);
+        ZXN_BlitSprite(30, 22, 1, -4, 192-20);
 
-        ZXN_BlitSprite(30, 22, 0, 256-12, -12);
-        ZXN_BlitSprite(30, 22, 0, 256-12, 192-12);
+        ZXN_BlitSprite(30, 22, 0, 256-20, -4);
+        ZXN_BlitSprite(30, 22, 0, 256-20, 192-20);
 
 #endif
 

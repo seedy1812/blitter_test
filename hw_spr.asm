@@ -94,6 +94,7 @@ _SPR_TransferDMASprite:
 
         ld (COPYDMA_ADDR_A15_0),hl
         ld (COPYDMA_ADDR_A23_16),a
+        
         ld hl,DMACodeS
         ld b,DMACode_End-DMACodeS
         ld c,ZXN_DMA_PORT

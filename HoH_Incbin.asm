@@ -8,8 +8,8 @@ Sprite_Entry macro label ,width , height , hotspot_x ,hotspot_y
 	dw label
 	db width , height
 	db NEXT_PAGE
-	db hotspot_x
-	db hotspot_y
+	db hotspot_x  ;;future use
+	db hotspot_y  ;;future use
 	db 0 ;padding
 endm	
 
