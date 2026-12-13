@@ -25,32 +25,6 @@ void video_setup(void)
 
 uint16_t clearCol = 1;
 
-#define TILE_WIDTH 32
-#define TILE_HEIGHT 16
-
-#define ISO_X(x,y) (x-y) *TILE_WIDTH/2 +256/2-32+8
-#define ISO_Y(x,y) (x+y) *TILE_HEIGHT/2 +128 -16
-
-void DrawFloor(uint8_t width,uint8_t depth, uint8_t tile)
-{
-        tile+= 33; // floor tile
-        int8 x,y;
-
-        depth = 8;
-        width = 8;
-
-        for(y = -depth/2;y< depth/2;y++)
-        {
-            for(x = -width/2;x< width/2;x++)
-            {
-                ZXN_BlitSprite(30,tile,0,ISO_X(x,y) , ISO_Y(x,y));
-            }
-        }
-
-}
-
-
-
 // ************************************************************************************************************************
 //  Main program start
 // ************************************************************************************************************************
@@ -58,149 +32,161 @@ void DrawFloor(uint8_t width,uint8_t depth, uint8_t tile)
  uint8_t WalkSprite = 0;
  uint8_t delay = 0;
 
+// #define WINDOW_PAGE 28
+
+struct ZXN_DmaSource source;
+struct ZXN_DmaSource Layer2;
+
 int  main(void)
 {
-      // turn layer 2 - not bot bothered about read/write page in to bank 0
-    z80_outp(0x123b,0b10);
+        // turn layer 2 - not bot bothered about read/write page in to bank 0
+        z80_outp(0x123b,0b10);
 
-    NextReg(7,0b11)            // 28mhz
-  
-    NextReg(0x57,2);          // page in kernel
+        NextReg(7,0b11)            // 28mhz
 
-    InitScreens();
+        NextReg(0x57,2);          // page in kernel
 
-    video_setup();
-    SetScreens();
+        InitScreens();
 
-    SetUpIRQs();
-
-    SPR_Slot = 4;
-    SPR_SelectIndex();
-    SPR_TransferDMASprite();
-
-    SPR_X = 100;
-    SPR_Y = 60;
-    SPRDraw2x2();
-
-    ZXN_Dma_UseBackBuffer();
-
-    while(1)
-    {
-        clearCol = 0;
-        
-        z80_outp(254,(++clearCol & 7));
-
-        DMAClsProg_FillColor = clearCol;
-        DMACls();
-//        clearCol =(clearCol+1)&7;
-
-        if(++delay == 4)
-        {
-            delay = 0;
-            if(++WalkSprite == 3)
-            {
-                WalkSprite = 0;
-            }
-        }
-
-        #define D_Y -15
-
-
-        z80_outp(254,(++clearCol & 7));
-#if 0
-        ZXN_BlitSprite(30, 69, 0, -8, -8);
-        ZXN_BlitSprite(30, 69, 1, 256-8, -8);
-
-        ZXN_BlitSprite(30, 69, 1, 256-8, 100);
-        ZXN_BlitSprite(30, 69, 0, -8, 100);
-
-        ZXN_BlitSprite(30, 69, 1, -8, 192-16);
-        ZXN_BlitSprite(30, 69, 0, 256-8, 192-16);
-#else
-
-
-        ZXN_BlitSprite(30, 69, 1, -8, 60);
-        ZXN_BlitSprite(30, 69, 0, 256-24, 60);
-
-        ZXN_BlitSprite(30, 69, 1, 128, 60);
-
-
-        ZXN_BlitSprite(30, 69, 0, 128, 120);
-
-        ZXN_BlitSprite(30, 69, 1, 256-24, 120);
-        ZXN_BlitSprite(30, 69, 0, -8, 120);
-
-
-        ZXN_BlitSprite(30, 22, 1, -4, -4);
-        ZXN_BlitSprite(30, 22, 1, -4, 192-20);
-
-        ZXN_BlitSprite(30, 22, 0, 256-20, -4);
-        ZXN_BlitSprite(30, 22, 0, 256-20, 192-20);
-
-#endif
-
-//        ZXN_BlitSprite(30, 10, 0, 256-8, 20);
-#if 0
-
-
-        ZXN_BlitSprite(30, 45, 0, 128, 140);
-        ZXN_BlitSprite(30, 47, 1,  150, 160);
-
-        ZXN_BlitSprite(30, 45, 0, 190, 192-8);
-
-
-        z80_outp(254,(++clearCol & 7));
-
-        ZXN_BlitSprite(30,44+WalkSprite,1,200,10);
-        z80_outp(254,(++clearCol & 7));
-
-        COPYDMA_TRANSPARENT_COLOUR = 255;
-
-
-        ZXN_BlitSprite(30,78,0,80,D_Y+30);
-        ZXN_BlitSprite(30,78,0,80+16,D_Y+30-8);
-        ZXN_BlitSprite(30,78,0,80+32,D_Y+30-16);
-
-        COPYDMA_TRANSPARENT_COLOUR = 1;
-        ZXN_BlitSprite(30,7,0,80-24,D_Y+30+8);
-        ZXN_BlitSprite(30,6,0,80-24-16,D_Y+30+8*2);
-
-        COPYDMA_TRANSPARENT_COLOUR = 255;
-
-        ZXN_BlitSprite(30,78,0,80-40-8,D_Y+54);
-        ZXN_BlitSprite(30,78,0,80-40-8-16,D_Y+54+8);
-        ZXN_BlitSprite(30,78,0,80-40-8-16*2,D_Y+54+8*2);
-
-        ZXN_BlitSprite(30,78,1,128+16*0,D_Y+30-16+8*0);
-        ZXN_BlitSprite(30,78,1,128+16*1,D_Y+30-16+8*1);
-        ZXN_BlitSprite(30,78,1,128+16*2,D_Y+30-16+8*2);
-        ZXN_BlitSprite(30,78,1,128+16*3,D_Y+30-16+8*3);
-        ZXN_BlitSprite(30,78,1,128+16*4,D_Y+30-16+8*4);
-        ZXN_BlitSprite(30,78,1,128+16*5,D_Y+30-16+8*5);
-        ZXN_BlitSprite(30,78,1,128+16*6,D_Y+30-16+8*6);
-        ZXN_BlitSprite(30,78,1,128+16*7,D_Y+30-16+8*7);
-
-        COPYDMA_TRANSPARENT_COLOUR = 1;
-
-//        DrawFloor(8,8,1);
-
-        z80_outp(254,(++clearCol & 7));
-
-        DrawSpriteFlipped(7,60,100-8);
-        DrawSpriteFlipped(WalkSprite,50+16,120);
-        DrawSpriteFlipped(6,60+16,100);
-        
-        z80_outp(254,(++clearCol & 7));
-
-   #endif
-        
-        WaitVbl();
-
-
-        FlipScreens();
+        video_setup();
         SetScreens();
 
-   }
+        SetUpIRQs();
+
+        FlipSprite(30,91);        // inverse texture for masking
+
+        SPR_Slot = 0;
+        SPR_SelectIndex();
+
+        SPR_X = 100;
+        SPR_Y = 60;
+        SPRDraw2x2();
+
+        ZXN_UseHidden(&Layer2,256,192);
+        ZXN_UseWindow(&source,32,32,WINDOW_PAGE,(uint16_t)ZXN_Window);
+
+        Layer2.flags |= SF_Transparent;
+        Layer2.transparentIndex = 1;
+
+        source.flags |= SF_Transparent;
+        source.transparentIndex = 1;
+
+        struct ZXN_Rect  win1 =
+        {
+                24,0,8,24
+        };
+
+        struct ZXN_Rect  win2 =
+        {
+                0,24,32,8
+        };
+
+
+        NextRegA(0x4b,1);  // sprite transparent colour
+ 
+        while(1)
+        {
+                z80_outp(254,1);
+
+                SPR_SelectIndex();
+                NextRegA(0x35,SPR_X);
+                NextRegA(0x36,SPR_Y);
+
+                ZXN_Clear(&Layer2,1);
+
+                z80_outp(254,7);
+
+                // check for Space being pressed
+                if((z80_inp(0x7FFE) &1) == 0 )
+                {
+                        if(++SPR_X == 255)
+                        {
+                                SPR_X = 0;
+                        }
+
+                        
+                        if(--SPR_Y == -1)
+                        {
+                                SPR_Y = 190;
+                        }
+                }
+                else
+                {
+                        SPR_X = 90 +32;
+                        SPR_Y = 50 +32+50;
+                }
+
+                // draw heels and the door direftly to the screen
+                z80_outp(254,2);
+                ZXN_BlitSprite(30,WalkSprite,0,200,80,&Layer2);
+                ZXN_BlitSprite(30,6,0,200+16,80-10,&Layer2);
+
+                // clear then draw into region heels, door then all to screen
+                z80_outp(254,3);
+                ZXN_Clear(&source,3);
+                ZXN_BlitSprite(30,WalkSprite,0,0,0,&source);
+                ZXN_BlitSprite(30,6,0,16,-10,&source);
+                ZXN_BlitSpriteSource(&source,0,90,50,&Layer2);
+
+                // clear region then draw door and copy region to screen
+                z80_outp(254,4);
+                ZXN_Clear(&source,6);
+                ZXN_BlitSprite(30,6,0,16,-10,&source);
+                ZXN_BlitSpriteSource(&source,0,90,50+50,&Layer2);
+#if 0
+                // draw heels and then mosk off the door
+                z80_outp(254,7);
+                ZXN_ClearRegion(&Layer2,Layer2.transparentIndex,&win1);
+                ZXN_ClearRegion(&Layer2,Layer2.transparentIndex,&win2);
+                Layer2.flags &= ~SF_Transparent;
+                ZXN_BlitSprite(30,WalkSprite,0,0,0,&Layer2);
+                Layer2.flags |= SF_Transparent;
+                Layer2.transparentIndex = 0;
+                ZXN_BlitSprite(30,91,0,16,-10,&Layer2);
+                Layer2.transparentIndex = 1;
+#endif
+#if 1
+                // draw heels and then mosk off the door
+                z80_outp(254,5);
+                // dont clear all the window , just the area where the srpite will not fit
+                source.transparentIndex = 1;
+                ZXN_ClearRemaining(&source,24,24);
+                source.flags &= ~SF_Transparent;
+                ZXN_BlitSprite(30,WalkSprite,0,0,0,&source);
+                source.flags |= SF_Transparent;
+                source.transparentIndex = 0;
+                ZXN_BlitSprite(30,91,0,16,-10,&source);
+                source.transparentIndex = 1;
+#else
+                // draw heels and then mosk off the door
+                z80_outp(254,5);
+                ZXN_Clear(&source,1);
+                ZXN_BlitSprite(30,WalkSprite,0,0,0,&source);
+                source.transparentIndex = 0;
+                ZXN_BlitSprite(30,91,0,16,-10,&source);
+                source.transparentIndex = 1;
+#endif
+
+                z80_outp(254,6);
+
+                // transfer masked heels to sprite
+                SPR_TransferDMASprite();
+
+                
+                if(++delay == 4)
+                {
+                        delay = 0;
+                        if(++WalkSprite == 3)
+                        {
+                                WalkSprite = 0;
+                        }
+                }
+
+                WaitVbl();
+
+                FlipScreens();
+                SetScreens();
+        }
 
     return 0;
 }

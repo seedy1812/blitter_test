@@ -10,11 +10,11 @@ XPEDS		= makefile
 INC =../include
 
 #setting for c compiler
-CC			= @zcc
+CC			= zcc
 CINC_DIR	= $(foreach d, $(INC), -I$d)
 CBASE_FLAGS = +zxn -vn  -pragma-include:zpragma.inc 
 CFLAGS_DATA = $(CBASE_FLAGS) $(CINC_FILES) -c --c-code-in-asm --max-allocs-per-node300000 -o $@ $<
-CFLAGS_CODE = $(CFLAGS_DATA) -SO3 --opt-code-size --list  -Cc-gcline
+CFLAGS_CODE = $(CFLAGS_DATA) -SO3 --opt-code-size --list  -Cc-gcline  -DWINDOW_PAGE=40
 
 #setiings for dependency generation
 DEP_CC		= zcc 
@@ -37,12 +37,17 @@ ASM_OBJS	=$(ASM_FILES:%.asm=$(OBJ_DIR)/%.o)
 S_OBJS      =$(S_FILES:%.s=$(OBJ_DIR)/%.o)
 
 #These are all the obj files neeeded
-ALL_OBJS	=$(C_OBJS) $(ASM_OBJS) $(S_OBJS)
-ALL_DEPS	=$(C_DEPS) $(ASM_DEPS) $(S_DEPS)
+ALL_OBJS	= $(ASM_OBJS) $(S_OBJS) $(C_OBJS)
+ALL_DEPS	=$(C_DEPS)
 
 runme.nex:  $(ALL_OBJS) $(ALL_DEPS) $(XPEDS)
-	@echo  $(ALL_OBJS) $(ALL_DEPS)  $(XPEDS)
+	@echo  INFO $(ALL_OBJS) $(ALL_DEPS)  $(XPEDS)
 	$(CC) $(CBASE_FLAGS) -m  -startup=1 $(ALL_OBJS)  -o $@ -create-app -subtype=nex
+
+
+$(OBJ_DIR)/window.o: window.asm $(DEP_DIR)/window.dep $(XPEDS)
+	@echo assembling $<
+	$(CC) $(CFLAGS_CODE)  -datasegWINDOW_SEG
 
 
 $(OBJ_DIR)/HoH_Incbin.o: HoH_Incbin.asm $(DEP_DIR)/HoH_Incbin.dep $(XPEDS)
@@ -51,7 +56,7 @@ $(OBJ_DIR)/HoH_Incbin.o: HoH_Incbin.asm $(DEP_DIR)/HoH_Incbin.dep $(XPEDS)
 	$(CC) $(CFLAGS_CODE)  -datasegINCBIN_SEG -Ca-DNEXT_PAGE=30
 
 # Kernel section
-$(OBJ_DIR)/Kernel.o: Kernel.asm $(DEP_DIR)/Kernel.dep $(XPEDS)
+$(OBJ_DIR)/Kernel.o: Kernel.asm $(XPEDS)
 	@echo assembling $<
 	$(CC) $(CFLAGS_CODE) --codesegPAGE_02_KERNEL_CODE --constsegPAGE_02_KERNEL_CODE
 
@@ -76,11 +81,11 @@ $(DEP_DIR)/%.dep: %.asm $(XPEDS)
 	@echo dependancy $< $@
 	$(DEP_CC) $(DEP_FLAGS) $< -MF $@ 
 
-$(OBJ_DIR)/%.o: %.s  $(DEP_DIR)/%.dep $(XPEDS)
+$(OBJ_DIR)/%.o: %.s   $(XPEDS)
 	@echo assembling $<
 	$(CC) $(CFLAGS_DATA)
 
-$(OBJ_DIR)/%.o: %.asm  $(DEP_DIR)/%.dep $(XPEDS)
+$(OBJ_DIR)/%.o: %.asm   $(XPEDS)
 	@echo assembling $<
 	$(CC) $(CFLAGS_DATA)
 

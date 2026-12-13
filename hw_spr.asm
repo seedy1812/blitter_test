@@ -6,7 +6,7 @@
         PUBLIC _SPR_X,_SPR_Y,_SPR_Pal,_SPR_Slot
 
 
-        EXTERN _SPR_Data
+        EXTERN _ZXN_Window
         EXTERN convert_page_to_physical
 
         include "includes/zx_next.asm"
@@ -87,8 +87,11 @@ _SPRDraw2x2:
 ;------------------------------------------------------------------------------
 _SPR_TransferDMASprite:
     di
-        ld a, 30
-        ld hl, _SPR_Data
+        ld a, 40
+        ld hl, _ZXN_Window
+
+        push hl
+        push af
 
         call convert_page_to_physical
 
@@ -100,8 +103,9 @@ _SPR_TransferDMASprite:
         ld c,ZXN_DMA_PORT
         otir
 
-        ld a, 30
-        ld hl, _SPR_Data+16
+        pop af
+        pop hl
+        add hl,16
 
         call convert_page_to_physical
 
@@ -117,7 +121,8 @@ _SPR_TransferDMASprite:
     ret
 
 DMACodeS:
-        db $83                          ; DMA_DISABLE
+        db 0x83,0xc3
+//        db $83                          ; DMA_DISABLE
 
         db $1D                          ; WR0: A to B, port A address, no length
 COPYDMA_ADDR_A15_0:

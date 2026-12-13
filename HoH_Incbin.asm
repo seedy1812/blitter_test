@@ -105,9 +105,12 @@ _Sprites:
 	Sprite_Entry	w51,16,56,0,0         ;88
 	Sprite_Entry	w52,16,56,0,0         ;89
 	Sprite_Entry	w53,16,56,0,0		  ;90
-	Sprite_Entry	w54,16,56,0,0         ;91
-	Sprite_Entry	w61,16,56,0,0         ;92
-	Sprite_Entry	w62,16,56,0,0         ;93
+	Sprite_Entry	i_d1,24,56,0,0			;91
+	Sprite_Entry	i_d2,24,56,0,0			;92
+
+;	Sprite_Entry	w54,16,56,0,0         ;91
+;	Sprite_Entry	w61,16,56,0,0         ;92
+;	Sprite_Entry	w62,16,56,0,0         ;93
 ;	Sprite_Entry	w71,16,56,0,0
 ;	Sprite_Entry	w72,16,56,0,0
 
@@ -138,6 +141,8 @@ heels4:	incbin "gfx\hoh_graphics\heels4.nxi"
 heels5:	incbin "gfx\hoh_graphics\heels5.nxi"
 d1:		incbin "gfx\hoh_graphics\d1.nxi"
 d2:		incbin "gfx\hoh_graphics\d2.nxi"
+i_d1:	incbin "gfx\hoh_graphics\i_d1.nxi"
+i_d2:	incbin "gfx\hoh_graphics\i_d2.nxi"
 ba10:	incbin "gfx\hoh_graphics\ba10.nxi"
 ba20:	incbin "gfx\hoh_graphics\ba20.nxi"
 ba30:	incbin "gfx\hoh_graphics\ba30.nxi"
@@ -212,8 +217,8 @@ w43:	incbin "gfx\hoh_graphics\w43.nxi"
 w51:	incbin "gfx\hoh_graphics\w51.nxi"
 w52:	incbin "gfx\hoh_graphics\w52.nxi"
 w53:	incbin "gfx\hoh_graphics\w53.nxi"
-w54:	incbin "gfx\hoh_graphics\w54.nxi"
-w61:	incbin "gfx\hoh_graphics\w61.nxi"
-w62:	incbin "gfx\hoh_graphics\w62.nxi"
+;w54:	incbin "gfx\hoh_graphics\w54.nxi"
+;w61:	incbin "gfx\hoh_graphics\w61.nxi"
+;w62:	incbin "gfx\hoh_graphics\w62.nxi"
 ;w71:	incbin "gfx\hoh_graphics\w71.nxi"
 ;w72:	incbin "gfx\hoh_graphics\w72.nxi"

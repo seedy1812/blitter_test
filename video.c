@@ -22,14 +22,16 @@ uint8_t PalData[] =
     MY_L_GREEN,MY_H_GREEN,
     MY_L_GREEN|MY_L_BLUE,MY_H_BLUE|MY_H_GREEN,
     MY_L_RED|MY_L_GREEN,MY_H_RED|MY_H_GREEN,
-    MY_L_RED|MY_L_GREEN|MY_L_BLUE,MY_H_BLUE|MY_H_RED|MY_H_GREEN
+    MY_L_RED|MY_L_GREEN|MY_L_BLUE,MY_H_BLUE|MY_H_RED|MY_H_GREEN,
+    
+    0,0
 };
 
 void InitScreens(void)
 {
     uint8_t index;
 
-    // as it says ram Bank - which is equal to 2 * Ram Page
+    // as it says ram Bank - which is equal to  Ram Page /2
     FrontBuffer = ReadNextReg(__REG_LAYER_2_RAM_BANK);
     BackBuffer = ReadNextReg(__REG_LAYER_2_SHADOW_RAM_BANK);
  
@@ -45,6 +47,15 @@ void InitScreens(void)
 	NextRegA(0x18,0);
 	NextRegA(0x18,-1+192);
 
+    // sprite palette
+    NextRegA(0x43,0b00100000)
+    NextRegA(0x40,0)
+    for(index = 0 ;index<sizeof(PalData);index++)
+    {
+        NextRegA(0x44,PalData[index+2]);
+    }
+
+    // Layer 2 palette
     NextRegA(0x43,0b00010000)
     NextRegA(0x40,0)
     for(index = 0 ;index<sizeof(PalData);index++)

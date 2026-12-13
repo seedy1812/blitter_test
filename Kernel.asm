@@ -2,38 +2,36 @@
     SECTION PAGE_02_KERNEL_CODE
 
     PUBLIC  _ReadNextReg
-    PUBLIC  _DMACls
+    PUBLIC  _DMACls_Window
 
     PUBLIC _ZXN_Break
     PUBLIC convert_page_to_physical
     PUBLIC convert_bank_to_physical
 
+    PUBLIC _COPYDMA_WIN_INC_DEC
+    PUBLIC _COPYDMA_WIN_TRANSPARENT_COLOUR
+    PUBLIC _COPYDMA_WIN_ADDR_A15_0
+    PUBLIC _COPYDMA_WIN_ADDR_A23_16
+    PUBLIC _COPYDMA_WIN_A_STRIDE
+    PUBLIC _COPYDMA_WIN_ADDR_B15_0
+    PUBLIC _COPYDMA_WIN_ADDR_B23_16
+    PUBLIC _COPYDMA_WIN_B_STRIDE
+    PUBLIC _COPYDMA_WIN_ROW_LENGTH
+    PUBLIC _COPYDMA_WIN_NUM_ROWS
+    PUBLIC _COPYDMA_WIN_FLAGS
 
-    PUBLIC _COPYDMA_INC_DEC
-    PUBLIC _COPYDMA_TRANSPARENT_COLOUR
-    PUBLIC _COPYDMA_ADDR_A15_0
-    PUBLIC _COPYDMA_ADDR_A23_16
-    PUBLIC _COPYDMA_ROW_LENGTH
-    PUBLIC _COPYDMA_A_STRIDE
-    PUBLIC _COPYDMA_NUM_ROWS
-    PUBLIC _COPYDMA_Flags
-    PUBLIC _COPYDMA_WindowX
-    PUBLIC _COPYDMA_WindowY
 
-    PUBLIC _WINDOWDMA_ADDR_A15_0
-    PUBLIC _WINDOWDMA_ADDR_A23_16
-    PUBLIC _WINDOWDMA_B_STRIDE
+    PUBLIC _DMAClsProg_Win_Width
+    PUBLIC _DMAClsProg_Win_Height
+    PUBLIC _DMAClsProg_Win_FillColor
+    PUBLIC _DMAClsProg_Win_B15_0
+    PUBLIC _DMAClsProg_Win_B23_16
+    PUBLIC _DMAClsProg_Win_B_STRIDE 
 
-    PUBLIC _DMAClsProg_Width
-    PUBLIC _DMAClsProg_Height
-    PUBLIC _DMAClsProg_FillColor
-    PUBLIC _DMAClsProg_X
-    PUBLIC _DMAClsProg_Y
 
-    PUBLIC  _ZXN_DmaBlitSprite
-    PUBLIC  _ZXN_DmaConvertPhysicalAddr
-    PUBLIC  _ZXN_Dma_UseBackBuffer
-    PUBLIC  _ZXN_Dma_UseWindow
+    PUBLIC  _ZXN_DmaBlitSprite_WIN
+    PUBLIC  _ZXN_DmaConvertPhysicalAddr_CLS
+    PUBLIC  _ZXN_DmaConvertPhysicalAddr_COPY_WIN
 
     EXTERN _Sprites
 
@@ -43,50 +41,56 @@ _ZXN_Break:
     db 0xFD,0x00
     ret
 
-; ******************************************************************************
-; ******************************************************************************
-_DMACls:
-    ld  hl,DMAClsProg
+_DMACls_Window:
+    call    _ZXN_DmaConvertPhysicalAddr_CLS
 
- 	ld      b,ENDDMACls - DMAClsProg
+    ld  hl,DMAClsProg_Win_Start
+
+ 	ld      b,DMACls_Win_End - DMAClsProg_Win_Start
 	ld      c,Z80DMAPORT
     otir
     ret
 
-
-DMAClsProg:
+DMAClsProg_Win_Start:
 	db 0x83,0xc3
 
 	db $05                      ; WR0: A to B (fill mode never reads port A)
     db $14,$10                  ; WR1, WR2: memory, increment
-    db $A1                      ; WR4: continuous, port B address follows
-
+ 
 	db $82                      ; WR5: stop at the end
 
+;  page:: offset  $40:$5 = physical $9:0005
+    db $AD                      ; WR4: Port B : 2d + continious + addr H+L
+_DMAClsProg_Win_B15_0:
+    dw $0005                    ; bits 15:0
 
-	db 0xe3						; row length all 256 bytes across
-_DMAClsProg_Width:
-	dw 256
+    db $DB                      ; port address B bits 23:16:  ...
+_DMAClsProg_Win_B23_16:
+    db $09 
 
-	db 0xe7						; num rows = 192
-_DMAClsProg_Height:
-	dw 192
+    db $EF
+_DMAClsProg_Win_B_STRIDE:  
+    dw 32                       ; port B stride: 32 bytes
+
+	db 0xe3						; row length 32 bytes across
+_DMAClsProg_Win_Width:
+	dw 32
+
+	db 0xe7						; num rows = 32
+_DMAClsProg_Win_Height:
+	dw 32
 
 	db 0xf7
-_DMAClsProg_FillColor:
-    db  1					; set fill colour
+_DMAClsProg_Win_FillColor:
+    db  2					    ; set fill colour
 
-	db 0xdf,_DMA_PHYSICAL|_DMA_TWO_D|_DMA_FILL|_DMA_XY|_DMA_HIDDEN
-_DMAClsProg_X:
-	dw 0
-_DMAClsProg_Y:
-	db 0
+	db 0xdf 
+_DMAClsProg_Win_Flags:
+    db  _DMA_PHYSICAL|_DMA_TWO_D|_DMA_FILL
 
-	db      0xcf                 ; R6 - Load
-	db      0x87  				; R6 - enable DMA;
-ENDDMACls:
-
-
+	db 0xcf                     ; R6 - Load
+	db 0x87  				    ; R6 - enable DMA;
+DMACls_Win_End:
 
 
 ; ******************************************************************************************************************************
@@ -179,17 +183,17 @@ ReadNextReg:
     pop     bc
     ret
 
-_ZXN_DmaBlitSprite:
-    ld  hl,DMASprite                  
-    ld  bc,+(DMASpriteEnd-DMASprite)*256 + Z80DMAPORT 
+_ZXN_DmaBlitSprite_WIN:
+    ld  hl,DMASprite_WIN                  
+    ld  bc,+(DMASprite_WIN_End-DMASprite_WIN)*256 + Z80DMAPORT 
     otir
     ret
 
-DMASprite:
+DMASprite_WIN:
 
-    db $83,$C3               ; stop, reset
+    db $83               ; stop, reset
 
-_COPYDMA_INC_DEC:
+_COPYDMA_WIN_INC_DEC:
     db $54                  ; WR1: memory, increment  $04 for decrement
     db $50                  ; WR2: memory, increment
 
@@ -197,96 +201,54 @@ _COPYDMA_INC_DEC:
     db $82                  ; WR5: stop at the end
 
     db $F3
-_COPYDMA_TRANSPARENT_COLOUR:
+_COPYDMA_WIN_TRANSPARENT_COLOUR:
     db $1                  ; transparent byte
 
     db $1D                  ; WR0: A to B, port A address, no length
-_COPYDMA_ADDR_A15_0:
+_COPYDMA_WIN_ADDR_A15_0:
     dw $c002                ;   bits 15:0 of $090000
 
     db $D7
-_COPYDMA_ADDR_A23_16:
+_COPYDMA_WIN_ADDR_A23_16:
     db $07                  ; port address A bits 23:16: $0B8000 + ...
 
-    db $e3
-_COPYDMA_ROW_LENGTH:
-    dw 16                   ; row length: how wide to draw
-
     db $EB
-_COPYDMA_A_STRIDE:  
+_COPYDMA_WIN_A_STRIDE:  
     dw 16                  ; port A stride: how wide is the image
 
+;  page:: offset  $40:$5 = physical $9:0005
+    db $AD                      ; WR4: Port B : 2d + continious + addr H+L
+_COPYDMA_WIN_ADDR_B15_0:
+    dw $0005                    ; bits 15:0
+
+    db $DB                      ; port address B bits 23:16:  ...
+_COPYDMA_WIN_ADDR_B23_16:
+    db $09 
+
+    db $EF
+_COPYDMA_WIN_B_STRIDE:  
+    dw 32                       ; port B stride: 32 bytes
+
+
+    db $e3
+_COPYDMA_WIN_ROW_LENGTH:
+    dw 16                   ; row length: how wide to draw
+
+
     db $e7
-_COPYDMA_NUM_ROWS:
+_COPYDMA_WIN_NUM_ROWS:
     dw 32                   ; number of rows to copy
 
     db $DF  
-_COPYDMA_Flags:
-    db _DMA_PHYSICAL|_DMA_TWO_D|_DMA_TRANSPARENT|_DMA_XY |_DMA_HIDDEN                   ; mode flags, then X and Y
-_COPYDMA_WindowX:
-    dw 64
-_COPYDMA_WindowY:
-    db 32
+_COPYDMA_WIN_FLAGS:
+    db _DMA_PHYSICAL|_DMA_TWO_D|_DMA_TRANSPARENT                   ; mode flags, then X and Y
+
     
 	db $cf             ; R6 - Load
 	db $87             ; R6 - enable DMA;
 
-DMASpriteEnd:
+DMASprite_WIN_End:
 
-
-_ZXN_Dma_UseBackBuffer:
-    push hl
-    ld hl, _COPYDMA_Flags
-    set _DMA_BIT_TRANSPARENT,(hl)
-    pop hl
-    ret
-
-_ZXN_Dma_UseWindow:
-
-    push hl
-    ld hl, _COPYDMA_Flags
-    res _DMA_BIT_TRANSPARENT,(hl)
- 
-	ld a,(_WINDOWDMA_ADDR_A23_16)
-	ld hl,(_WINDOWDMA_ADDR_A15_0)
- 	call convert_page_to_physical
-	ld (_WINDOWDMA_ADDR_A23_16),a
-	ld (_WINDOWDMA_ADDR_A15_0),hl
-
-    ld  hl,WINDOWSprite                  
-    ld  bc,+(WINDOWSpriteEnd-WINDOWSprite)*256 + Z80DMAPORT 
-    otir
-    pop hl
-
-    ret
-
-
-WINDOWSprite:
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-;??????????????????????????????????????????????????????????
-    db $83               ; stop
-
-    db $1D                  ; WR0: ABto B, port A address, no length
-_WINDOWDMA_ADDR_A15_0:
-    dw $c002                ;   bits 15:0 of $090000
-
-    db %10101101
-_WINDOWDMA_ADDR_A23_16:
-    db $07                  ; port address B bits 23:16: $0B8000 + ...
-
-    db $EF
-_WINDOWDMA_B_STRIDE:  
-    dw 16                  ; port B stride: how wide is the image
-
-	db $cf             ; R6 - Load
-
-WINDOWSpriteEnd:
 
 ; The physical address is {extended bits 5:0, start address 15:0}, 22
 ;  bits. Bits 7:6 of the extended byte are dropped. How much of the range
@@ -305,13 +267,28 @@ WINDOWSpriteEnd:
 ;   - 16K bank n is at physical address $40000 + n * $4000, and 8K page n at
 ;     $40000 + n * $2000.
 
-
-_ZXN_DmaConvertPhysicalAddr:
-	ld a,(_COPYDMA_ADDR_A23_16)
-	ld hl,(_COPYDMA_ADDR_A15_0)
+    nop
+_ZXN_DmaConvertPhysicalAddr_CLS:
+ 
+	ld a,(_DMAClsProg_Win_B23_16)
+	ld hl,(_DMAClsProg_Win_B15_0)
  	call convert_page_to_physical
-	ld (_COPYDMA_ADDR_A23_16),a
-	ld (_COPYDMA_ADDR_A15_0),hl
+	ld (_DMAClsProg_Win_B23_16),a
+	ld (_DMAClsProg_Win_B15_0),hl
+    ret
+
+_ZXN_DmaConvertPhysicalAddr_COPY_WIN:
+	ld a,(_COPYDMA_WIN_ADDR_A23_16)
+	ld hl,(_COPYDMA_WIN_ADDR_A15_0)
+ 	call convert_page_to_physical
+	ld (_COPYDMA_WIN_ADDR_A23_16),a
+	ld (_COPYDMA_WIN_ADDR_A15_0),hl
+
+    ld a,(_COPYDMA_WIN_ADDR_B23_16)
+	ld hl,(_COPYDMA_WIN_ADDR_B15_0)
+ 	call convert_page_to_physical
+	ld (_COPYDMA_WIN_ADDR_B23_16),a
+	ld (_COPYDMA_WIN_ADDR_B15_0),hl
     ret
 
 ; a is page
